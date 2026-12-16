@@ -9,7 +9,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          cytoscape: ['cytoscape'],
           'capital-pathways': ['./src/data/capital-pathways.json'],
           evidence: ['./src/data/sources.json', './src/data/scope-sources.json'],
         },

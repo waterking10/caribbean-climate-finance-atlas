@@ -1,0 +1,60 @@
+/* One example, one reading column, one optional evidence section. */
+.simple-header { padding: 24px max(22px,calc((100% - 800px)/2)); border-bottom: 1px solid var(--border); background: var(--surface); }
+.simple-header a { display: block; width: fit-content; color: var(--accent); text-decoration: none; font-size: 14px; line-height: 1.5; }
+.simple-header strong { font-weight: 700; }
+.simple-main { max-width: 800px; margin: 0 auto; padding: 40px 24px 24px; }
+.simple-intro h1 { font-size: clamp(30px,4vw,43px); line-height: 1.12; letter-spacing: -.04em; }
+.simple-intro p { font-size: 17px; line-height: 1.7; color: var(--muted); margin: 14px 0 27px; max-width: 620px; }
+.simple-picker { margin: 0 0 32px; }
+.simple-picker label { display: block; font-size: 14px; font-weight: 650; margin-bottom: 9px; }
+.simple-picker select { width: 100%; min-width: 0; min-height: 52px; padding: 12px 36px 12px 14px; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--accent); border-radius: 7px; text-overflow: ellipsis; }
+.simple-story { background: var(--surface); border: 1px solid var(--border); padding: 30px; border-radius: 10px; }
+.simple-story-heading { margin-bottom: 26px; }
+.simple-place { color: var(--accent); font-size: 12px; font-weight: 650; line-height: 1.7; margin-bottom: 8px; }
+.simple-story h2 { font-family: 'Bricolage Grotesque Variable',sans-serif; font-size: clamp(26px,3vw,34px); font-weight: 650; line-height: 1.2; letter-spacing: -.035em; margin: 0 0 12px; }
+.simple-story-heading > p:last-child { color: var(--muted); font-size: 16px; line-height: 1.75; }
+.simple-steps { list-style: none; padding: 0; margin: 0; }
+.simple-steps > li { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 13px; border-top: 1px solid var(--border); padding: 23px 0; }
+.simple-number { font-size: 13px; font-weight: 700; color: var(--accent); background: var(--on-active); border-radius: 50%; height: 28px; display: grid; place-items: center; }
+.simple-steps h3, .simple-takeaway h3 { font-size: 17px; line-height: 1.55; font-weight: 650; margin: 0 0 7px; }
+.simple-steps p, .simple-takeaway p { font-size: 16px; line-height: 1.85; }
+.simple-takeaway { padding: 19px 21px; margin: 7px 0 20px; background: var(--on-active); border-radius: 6px; }
+.simple-limit { font-size: 14px; color: var(--muted); line-height: 1.8; }
+.simple-limit strong { color: var(--ink); font-weight: 600; }
+.simple-evidence { border-top: 1px solid var(--border); margin-top: 25px; }
+.simple-evidence > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 58px; padding: 10px 0 0; list-style: none; font-size: 14px; font-weight: 650; color: var(--accent); }
+.simple-evidence > summary::-webkit-details-marker { display: none; }
+.simple-evidence[open] > summary svg { transform: rotate(180deg); }
+.simple-research { overflow-wrap: anywhere; font-size: 14px; line-height: 1.85; padding-top: 12px; }
+.simple-research h3 { margin: 28px 0 10px; font-size: 18px; font-weight: 650; line-height: 1.4; }
+.simple-research h3:first-child { margin-top: 10px; }
+.simple-research p { margin: 6px 0; }
+.simple-research small { color: var(--muted); font-size: 12px; }
+.simple-amounts, .simple-records, .simple-gap-list { padding: 0; list-style: none; margin: 14px 0 0; }
+.simple-amounts > li, .simple-records > li, .simple-gap-list > li { padding: 17px 0; border-bottom: 1px solid var(--border); }
+.simple-amounts > li > strong { font-size: 21px; letter-spacing: -.025em; }
+.simple-record-label, .simple-record-note { color: var(--muted); font-size: 13px; }
+.simple-records span { display: block; color: var(--accent); font-size: 12px; font-weight: 650; }
+.simple-source-list { padding-left: 23px; margin: 10px 0; }
+.simple-source-list > li { padding: 14px 0 14px 7px; border-bottom: 1px solid var(--border); }
+.simple-source-list a { color: var(--accent); text-underline-offset: 3px; }
+.simple-source-list svg { display: inline; }
+.simple-source-list p { color: var(--muted); font-size: 13px; }
+.simple-footer { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.9; padding: 25px 0 8px; }
+.simple-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-underline-offset: 3px; }
+.simple-bookmark-note { color: var(--muted); font-size: 13px; line-height: 1.7; margin: -12px 0 20px; }
+@media (max-width:660px) {
+  .simple-header { padding: 17px 20px; }
+  .simple-header a { font-size: 13px; }
+  .simple-main { padding: 28px 16px 16px; }
+  .simple-intro h1 { font-size: 32px; }
+  .simple-intro p { font-size: 16px; margin-bottom: 23px; }
+  .simple-picker { margin-bottom: 25px; }
+  .simple-story { padding: 23px 18px 12px; }
+  .simple-story h2 { font-size: 28px; }
+  .simple-steps > li { gap: 10px; padding: 20px 0; }
+  .simple-steps h3 { font-size: 16px; }
+  .simple-steps p, .simple-takeaway p { font-size: 15px; line-height: 1.8; }
+  .simple-takeaway { padding: 16px; }
+  .simple-limit { font-size: 13px; }
+}

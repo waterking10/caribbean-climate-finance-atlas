@@ -151,7 +151,7 @@ export function searchFocused(index: FocusedIndex, query: string): SearchRecord[
   const results = new Map<string, SearchRecord>()
   for (const node of index.nodes.values()) {
     const paths = index.research.pathways.filter(path => path.mechanismId === node.id)
-    const text = normalize([node.name, node.shortName, ...(index.atlas.aliases.get(node.id) ?? []), ...paths.map(path => path.name)].join(' '))
+    const text = normalize([node.name, node.shortName, ...(index.atlas.aliases.get(node.id) ?? []), node.entity?.plainLanguage ?? '', ...paths.flatMap(path => [path.name, pathPurpose(index,path), ...path.geographies.map(id => index.atlas.geography.get(id) ?? id)])].join(' '))
     if (terms.every(term => text.includes(term))) results.set(node.id, { id: node.id, name: node.name, label: node.shortName,
       type: isInstitutionNode(node,index.research) ? (hasFinancingParticipation(index,node.id)?'Institution · ':'Institution profile only · ') + node.type : node.entity ? 'Financing mechanism · ' + node.type : paths.length ? 'Financing arrangement · ' + node.type : node.type, pathwayId: paths[0]?.id })
   }

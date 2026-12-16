@@ -6,6 +6,7 @@ import { institutionTypeGroups } from '../entity-taxonomy'
 import { themes } from '../model'
 import { displayName } from '../selectors'
 import { CompactConnection, CompactInstitution, CompactPathway, profileHref } from './CompactPanels'
+import { BeginnerGuide } from './BeginnerGuide'
 import { connectionColors, FocusedNetworkGraph } from './FocusedNetworkGraph'
 
 export interface FocusRequest { id?:string; pathwayId?:string; token:number }
@@ -14,6 +15,9 @@ export function FocusedExplorer({index,hidden,request,picked,onCompare}:Props) {
   const [query,setQuery]=useState('')
   const [allResults,setAllResults]=useState(false)
   const [mobileNodes,setMobileNodes]=useState(false)
+  const [filtersOpen,setFiltersOpen]=useState(false)
+  const networkRef=useRef<HTMLElement>(null)
+  function scrollToNetwork(){networkRef.current?.scrollIntoView({block:'start'});networkRef.current?.focus({preventScroll:true})}
   const [filters,setFilters]=useState<FocusedFilters>(focusedEmptyFilters)
   const [roots,setRoots]=useState<string[]>([])
   const [twoHops,setTwoHops]=useState(false)
@@ -71,17 +75,19 @@ export function FocusedExplorer({index,hidden,request,picked,onCompare}:Props) {
     </select></label>
   }
   return <main className="atlas-page focused-explore" id="explore-main" hidden={hidden}>
-    <header className="focused-intro"><div><h1>Network explorer</h1><p>Discover the institutions and arrangements financing the Caribbean’s climate transition.</p></div><a href="#about" className="methodology-link">About the research <ArrowRight size={14}/></a></header>
+    <BeginnerGuide index={index} onNetwork={scrollToNetwork} onPathway={id=>{expandPath(id);setFilters({...focusedEmptyFilters});requestAnimationFrame(scrollToNetwork)}}/>
+    <section className="network-workspace" ref={networkRef} tabIndex={-1} aria-labelledby="network-title">
+    <header className="focused-intro"><div><p className="learn-eyebrow">Explore the relationships</p><h2 id="network-title">Network explorer</h2><p>Search a name or choose an organisation. Select a line to understand the relationship and inspect its evidence.</p></div><button type="button" className="learn-secondary" onClick={()=>{const examples=document.getElementById("beginner-examples");examples?.scrollIntoView({block:"start"});examples?.focus({preventScroll:true})}}>Back to simple examples <ArrowLeft size={14}/></button></header>
     <div className="focused-search-area">
-      <label className="focused-search"><Search size={20}/><input type="search" aria-label="Search institutions, funds and mechanisms" placeholder="Search an institution, fund or mechanism…" value={query} onChange={event=>{setQuery(event.target.value);setAllResults(false)}}/>{query&&<button type="button" aria-label="Clear search" onClick={()=>setQuery('')}><X size={18}/></button>}</label>
+      <label className="focused-search"><Search size={20}/><input type="search" aria-label="Search institutions, funds and mechanisms" placeholder="Search a name, acronym, country or purpose…" value={query} onChange={event=>{setQuery(event.target.value);setAllResults(false)}}/>{query&&<button type="button" aria-label="Clear search" onClick={()=>setQuery('')}><X size={18}/></button>}</label>
       {query&&<div className="focused-search-results panel" role="region" aria-label="Search results"><p aria-live="polite">{searchResults.length} matching records · searches the full research registry</p>
         <ul>{searchResults.slice(0,allResults?undefined:12).map(result=><li key={result.id}><button type="button" onClick={()=>result.pathwayId?expandPath(result.pathwayId):focusInstitution(result.id)}><strong>{result.name}</strong><small>{result.type}</small></button></li>)}</ul>
         {searchResults.length>12&&!allResults&&<button className="text-button" type="button" onClick={()=>setAllResults(true)}>Show all {searchResults.length} results</button>}
-        {searchResults.length===0&&<p>Try an official name, acronym or alias.</p>}
+        {searchResults.length===0&&<p>Try a name, acronym, country or purpose — for example CDB, Barbados or energy.</p>}
       </div>}
     </div>
     <div className="focused-layout">
-      <aside className="focused-filters panel" aria-label="Network filters"><div className="focused-filter-heading"><h2>Filter connections</h2>{activeCount>0&&<span>{activeCount} active</span>}</div>
+      <aside className="focused-filters panel" aria-label="Network filters" data-filters-open={filtersOpen}><button type="button" className="mobile-filter-toggle" aria-expanded={filtersOpen} aria-controls="network-filter-controls" onClick={()=>setFiltersOpen(!filtersOpen)}>Narrow the network{activeCount>0?` · ${activeCount} active`:""} <span>{filtersOpen?"−":"+"}</span></button><div id="network-filter-controls" className="network-filter-controls"><div className="focused-filter-heading"><h2>Filter connections</h2>{activeCount>0&&<span>{activeCount} active</span>}</div>
         <div className="focused-primary-filters">
           {filterControl('family','Relationship type',primaryFamilies.map(([id,label])=>[id,id==='support'?'Technical & project preparation support':label]),'All financing relationships')}
           {filterControl('geography','Geography',[['regional','Regional / multi-country arrangements'],...index.countries],'All Caribbean')}
@@ -93,11 +99,11 @@ export function FocusedExplorer({index,hidden,request,picked,onCompare}:Props) {
           {filterControl('instrument','Financing instrument',instruments.map(value=>[value,displayName(value)]),'All documented instruments')}
         </details>
         <button className="focused-reset" type="button" onClick={()=>setFilters({...focusedEmptyFilters})} disabled={activeCount===0}>Reset filters</button>
-        <div className="focused-node-list" data-mobile-open={mobileNodes}><h3>{expandedPath?'Participants':'Institutions in view'} <small>{view.nodes.length}</small></h3><button className="focused-mobile-nodes" type="button" aria-expanded={mobileNodes} aria-controls="visible-institutions" onClick={()=>setMobileNodes(!mobileNodes)}>{mobileNodes?'Hide institutions':'Show institutions'}</button><ul id="visible-institutions" aria-label="Visible institutions">{view.nodes.map(item=><li key={item.id}><button type="button" aria-pressed={selectedNode===item.id} onClick={()=>chooseNode(item.id)} title={item.name}><strong>{item.shortName}</strong><small>{item.type}</small></button></li>)}</ul></div>
+        </div><div className="focused-node-list" data-mobile-open={mobileNodes}><h3>{expandedPath?'Participants':'Institutions in view'} <small>{view.nodes.length}</small></h3><button className="focused-mobile-nodes" type="button" aria-expanded={mobileNodes} aria-controls="visible-institutions" onClick={()=>setMobileNodes(!mobileNodes)}>{mobileNodes?'Hide institutions':'Show institutions'}</button><ul id="visible-institutions" aria-label="Visible institutions">{view.nodes.map(item=><li key={item.id}><button type="button" aria-pressed={selectedNode===item.id} onClick={()=>chooseNode(item.id)} title={item.name}><strong>{item.shortName}</strong><small>{item.type}</small></button></li>)}</ul></div>
       </aside>
       <section className="focused-network" aria-label="Climate finance network">
         <div className="focused-network-heading"><div><h2>{view.path?index.nodes.get(view.path.mechanismId)?.shortName??view.path.name:roots.length?roots.map(id=>index.nodes.get(id)?.shortName).join(' + '):'Institutions & capital providers'}</h2><p aria-live="polite">{view.nodes.length} {expandedPath?'participants':'institutions'} · {view.connections.length} connections</p></div>
-          {expandedPath?<button type="button" className="on-dark" onClick={returnToNetwork}><ArrowLeft size={14}/> Back to network</button>:<label className="focused-depth"><input type="checkbox" checked={twoHops} disabled={!roots.length&&!index.defaultIds.includes(selectedNode)} onChange={event=>{if(!roots.length&&selectedNode)setRoots([selectedNode]);setTwoHops(event.target.checked)}}/> Include two-hop connections</label>}
+          {expandedPath?<button type="button" className="on-dark" onClick={returnToNetwork}><ArrowLeft size={14}/> Back to network</button>:<label className="focused-depth"><input type="checkbox" aria-label="Include two-hop connections" checked={twoHops} disabled={!roots.length&&!index.defaultIds.includes(selectedNode)} onChange={event=>{if(!roots.length&&selectedNode)setRoots([selectedNode]);setTwoHops(event.target.checked)}}/> Include connections of connections</label>}
         </div>
         {!expandedPath&&roots.length>0&&<button className="focused-overview" type="button" onClick={()=>{setRoots([]);setSelectedNode('');setSelectedConnection('');setArrangement('');setTwoHops(false)}}><ArrowLeft size={12}/> Return to starting view</button>}
         <FocusedNetworkGraph nodes={view.nodes} connections={view.connections} selectedNode={selectedNode} selectedConnection={selectedConnection} scopeKey={expandedPath?'path:'+expandedPath:'network:'+(roots[0]??'overview')} hidden={hidden} onNode={chooseNode} onConnection={chooseConnection} onBackground={()=>{setSelectedNode('');setSelectedConnection('');setArrangement(expandedPath)}}/>
@@ -108,5 +114,6 @@ export function FocusedExplorer({index,hidden,request,picked,onCompare}:Props) {
       </section>
       {path?<CompactPathway path={path} index={index} expanded={expandedPath===path.id} onExpand={()=>expandPath(path.id)} onNode={chooseNode}/>:connection?<CompactConnection connection={connection} index={index} onNode={chooseNode} onPathway={setArrangement}/>:node?<CompactInstitution node={node} index={index} connections={view.connections} path={view.path} onNode={chooseNode} onConnection={chooseConnection} onExpand={()=>{if(expandedPath){setExpandedPath('');setArrangement('');previous.current=null}setRoots(current=>[...new Set([...current,node.id])]);setTwoHops(false)}} onPathway={setArrangement} onCompare={()=>onCompare(node.id)} compared={picked.includes(node.id)}/>:<aside className="compact-panel panel compact-welcome" aria-label="Selection summary"><div className="compact-eyebrow">Start with a connection</div><h2>Who finances what?</h2><p>Select an institution to see its connections, or select a line to discover the financing arrangements behind it.</p><p className="compact-muted">All qualifying institutions are included. Search also finds funds, mechanisms and other registry records. Zoom in for labels or use the institution list.</p><a className="compact-full" href="#about">Scope & methodology <ArrowRight size={14}/></a></aside>}
     </div>
+    </section>
   </main>
 }

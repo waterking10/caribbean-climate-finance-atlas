@@ -1,3 +1,4 @@
+import { stageExplanation } from '../beginner-guides'
 import { useMemo } from 'react'
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
 import type { CapitalPathwayIndex } from '../capital-research'
@@ -13,7 +14,7 @@ import { Sources } from './Sources'
 
 export type ProfileKind='institution'|'mechanism'|'relationship'
 export function FinancialObservations({observations,evidence}:{observations:FinancialObservation[];evidence:CapitalPathwayIndex['evidence']}) {
-  return <section className="full-section"><h2>Financial observations</h2>{observations.length?<><p className="muted">Each observation retains its original financial measure and scope. These values are not added together.</p><ul className="observation-list">{observations.map(amount=><li key={amount.id}><strong>{amount.currency} {new Intl.NumberFormat('en').format(amount.value)}</strong><p>{amount.measure} · {amount.stage} · {amount.date??'Reporting date unknown'}</p><p>{amount.scope}</p>{amount.limitation&&<p className="classification-note">{amount.limitation}</p>}<details><summary>Supporting evidence ({amount.evidenceIds.length})</summary><Sources ids={amount.evidenceIds} evidence={evidence}/></details></li>)}</ul></>:<p>No amount is established in the reviewed records. This is not evidence of zero financing.</p>}</section>
+  return <section className="full-section"><h2>Financial observations</h2>{observations.length?<><p className="muted">Each observation retains its original financial measure and scope. These values are not added together.</p><ul className="observation-list">{observations.map(amount=><li key={amount.id}><strong>{amount.currency} {new Intl.NumberFormat('en').format(amount.value)}</strong><p>{amount.measure} · {amount.stage} · {amount.date??'Reporting date unknown'}</p><p>{stageExplanation(amount.stage)}</p><p>{amount.scope}</p>{amount.limitation&&<p className="classification-note">{amount.limitation}</p>}<details><summary>Supporting evidence ({amount.evidenceIds.length})</summary><Sources ids={amount.evidenceIds} evidence={evidence}/></details></li>)}</ul></>:<p>No amount is established in the reviewed records. This is not evidence of zero financing.</p>}</section>
 }
 export function FullProfiles({kind,id,index,capital,onReturn,onExplore,onCompare,picked}:{
   kind:ProfileKind;id:string;index:FocusedIndex;capital:CapitalPathwayIndex;onReturn:()=>void;onExplore:(id:string,pathwayId?:string)=>void;onCompare:(id:string)=>void;picked:string[]

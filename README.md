@@ -4,9 +4,17 @@ Mapping the funds, institutions and financing relationships supporting the Carib
 
 Explore the [hosted atlas on GitHub Pages](https://waterking10.github.io/caribbean-climate-finance-atlas/).
 
-The atlas explores institutional relationships behind adaptation, mitigation, energy transition, disaster resilience, nature finance, environmental sustainability and transition finance. The focused explorer shows every institution with a documented direct institutional climate-finance connection. Profile-only institutions stay in search and full profiles; mechanism-only participants appear when their arrangement is expanded. There is no ranking cutoff. Search reaches the complete research registry; mechanisms expand individually when selected. The hosted version may precede these local changes.
+The local Atlas now has one reading experience: choose a financing example, read who supplies the money, who helps deliver it and who it supports, then optionally open **Sources and amounts**. All 24 researched arrangements remain available. The hosted site may precede these local changes.
 
 The international capital expansion approved on 18 November 2026 brings coverage to 93 entities, 102 relationships and 24 capital pathways. Its source records distinguish institution-wide funding, case-specific finance, contingent protection, approval authority and unknown attribution. See the [publication record and remaining gaps](INTERNATIONAL_CAPITAL_PROPOSAL.md).
+
+## Start exploring
+
+The first example is already open. Use **Choose an example** to switch to any of the 24 arrangements. Every example uses the same single-column format. **Sources and amounts** contains the financial observations, original relationships, evidence gaps, source documents and methodology together.
+
+There are no public network, comparison, directory, glossary or filter views. Their earlier code and the research datasets remain in the repository. Existing mechanism bookmarks open the same reader; older institution and relationship bookmarks open an associated example where one exists. Other older bookmarks fall back to the first example.
+
+See the [current simplification and validation](SIMPLE_READER_VALIDATION.md) and the [earlier usability review](USABILITY_REVIEW.md). This is the starting version approved for merging on 16 December 2026. The existing GitHub Pages workflow publishes successful merges to `main`.
 
 ## Run locally
 
@@ -19,19 +27,11 @@ pnpm dev
 
 Open [the local atlas](http://127.0.0.1:5173/). The application bundles its fonts and data and runs without credentials or an external service.
 
-- The default view shows the Atlas’s documented institutional coverage. There are no isolated institutions in the overview. Search opens profile-only records as full profiles and mechanism-only participants in compact summaries with associated arrangements; active filters hide institutions without matching direct connections.
-- Use the prominent search for institutions, funds, facilities, mechanisms, acronyms and aliases, including other registry records.
-- Filter connections by relationship type, geography and financing theme. Advanced filters contain supported institution types, ownership and documented financing instruments.
-- Click an institution for a compact summary and immediate connections; expand around it or include two-hop connections.
-- Click a connection for its original relationship types and associated arrangements. Expand an arrangement to reveal its documented multi-party pathway, then return to the previous network.
-- Open **See full profile**, **See relationship details** or **See full pathway** for original observations, sources, role limitations and research questions. Detailed profiles have shareable hash URLs and preserve the mounted network context when returning.
-- Institution nodes use a neutral appearance; relationship colours and patterns describe documented function. Graph line widths do not claim financial volume. Financial observations remain separately labelled and are never summed automatically.
-- Use **Explore**, **Compare** and **About & Methodology**. There are no exploration sub-tabs. Compare retains up to three registry institutions or financing mechanisms.
-- Use **Suggest a correction or missing mechanism** in the footer to open the existing sourced suggestion issue template.
+The reader never adds financial observations together or converts currencies. Commitments, signed agreements, disbursements, receipts and guarantees retain their original labels and scope. A three-step explanation describes the financing structure, not a timeline of confirmed payments.
 
-The public app does not include candidate intake or review tools. Existing Research Desk bookmarks open Explore. Research management code and all data are retained. The owner confirmed there are no saved candidates or review edits to export for this change; no dataset migration is required. If browser-local research is saved before release, export it from each original browser profile and origin using the [navigation audit and backup procedure](PUBLIC_NAVIGATION_AUDIT.md).
+The public app does not include candidate intake or review tools. Existing Research Desk bookmarks open the reader. Research management code and all data are retained. The owner confirmed there are no saved candidates or review edits to export for this change; no dataset migration is required. If browser-local research is saved before release, export it from each original browser profile and origin using the [navigation audit and backup procedure](PUBLIC_NAVIGATION_AUDIT.md).
 
-See [default coverage eligibility, screenshots and validation](DEFAULT_COVERAGE_VALIDATION.md) for the expanded overview.
+Historical graph eligibility is documented in [default coverage validation](DEFAULT_COVERAGE_VALIDATION.md); that graph is no longer mounted in the public interface.
 
 ## Verify and build
 
@@ -50,7 +50,7 @@ Add institutions in [institutions.json](src/data/institutions.json), vehicles in
 
 ## Deploy to GitHub Pages
 
-This navigation change is for local review only. Do not deploy or push it to `main`/`master` until the owner has reviewed it. The browser-local backup check is resolved by the owner's confirmation recorded in the [audit](PUBLIC_NAVIGATION_AUDIT.md). Those branches trigger the existing deployment workflow.
+The owner requested merging this starting version on 16 December 2026. The existing workflow validates pull requests and publishes successful pushes to `main` or `master`. The browser-local backup check is recorded in the [audit](PUBLIC_NAVIGATION_AUDIT.md).
 
 1. Push the checkout to the GitHub repository you want to use.
 2. In the repository’s **Settings → Pages**, choose **GitHub Actions** as the source.
@@ -60,6 +60,8 @@ This navigation change is for local review only. Do not deploy or push it to `ma
 Follow [GitHub’s Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) when setting repository deployment permissions.
 
 ## Documentation
+
+- [Current single-reader design and validation](SIMPLE_READER_VALIDATION.md)
 
 - [Focused explorer: pre-implementation audit, structure and mapping](FOCUSED_EXPLORER_PLAN.md)
 - [Focused explorer: validation, screenshots and remaining limits](FOCUSED_EXPLORER_VALIDATION.md)

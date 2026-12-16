@@ -1,3 +1,4 @@
+import { stageExplanation } from '../beginner-guides'
 import { ArrowRight, Building2, Link2 } from 'lucide-react'
 import type { CapitalPathway } from '../capital-research-model'
 import type { ExplorationNode } from '../exploration'
@@ -11,7 +12,7 @@ export function ObservationSummary({ observations }: { observations: FinancialOb
   if(observations.length===0) return <p className="compact-muted">Amount not documented for this connection.</p>
   if(observations.length>1) return <p className="compact-muted">{observations.length} financial observations, recorded separately. See details for measures and dates.</p>
   const amount=observations[0]
-  return <div className="compact-amount"><strong>{amount.currency} {new Intl.NumberFormat('en').format(amount.value)}</strong><span>{amount.measure} · {amount.stage}</span></div>
+  return <div className="compact-amount"><strong>{amount.currency} {new Intl.NumberFormat('en').format(amount.value)}</strong><span>{amount.measure} · {amount.stage}</span><p>{stageExplanation(amount.stage)}</p></div>
 }
 function SourcesIndicator({ count, href }: {count:number;href:string}) {
   return <a className="compact-evidence" href={href}>{count} supporting source{count===1?'':'s'} <ArrowRight size={12}/></a>
@@ -58,6 +59,8 @@ export function CompactConnection({ connection,index,onNode,onPathway }: {connec
     <p className="compact-function">{connection.types.map(displayName).join(' · ')}</p><p>{connection.members.length===1?oneSentence(description):'These records document the listed relationships between these participants. Each arrangement retains its own terms and evidence.'}</p>
     <p className="compact-muted">{connection.arrangementCount} documented arrangement{connection.arrangementCount===1?'':'s'} · {connection.members.length} relationship record{connection.members.length===1?'':'s'}</p>
     {['capital','risk'].includes(connection.family)&&<ObservationSummary observations={observationsFor(index,connection.members)}/>}
+    {connection.family==='management'&&<p className="compact-caution">This describes who runs or arranges the financing. It does not identify the original source of money or confirm a payment.</p>}
+    {connection.family==='decision'&&<p className="compact-caution">This describes who can make or oversee a decision. Approval is different from releasing money.</p>}
     {connection.family==='risk'&&<p className="compact-caution">Risk coverage is contingent protection. It is not a capital transfer.</p>}
     <section><h3>Financing arrangements</h3>{paths.length?<ul className="compact-list">{paths.map(path=><li key={path.id}><button type="button" onClick={()=>onPathway(path.id)}>{index.nodes.get(path.mechanismId)?.shortName??path.name}<span>Inspect arrangement <ArrowRight size={12}/></span></button></li>)}</ul>:<p className="compact-muted">The relationship is documented directly. No separate mechanism profile is linked in the research.</p>}</section>
     <SourcesIndicator count={connection.evidenceIds.length} href={profileHref('relationship',connection.id)}/>
