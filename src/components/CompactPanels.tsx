@@ -1,8 +1,9 @@
+import { stageExplanation } from '../beginner-guides'
 import { ArrowRight, Building2, Link2 } from 'lucide-react'
 import type { CapitalPathway } from '../capital-research-model'
 import type { ExplorationNode } from '../exploration'
 import type { Connection, FinancialObservation, FocusedIndex } from '../focused-network'
-import { associatedPaths, edgeEvidence, nodeFunction, observationsFor, oneSentence, pathPurpose, pathwayManagers } from '../focused-network'
+import { associatedPaths, edgeEvidence, isInstitutionNode, nodeFunction, observationsFor, oneSentence, pathPurpose, pathwayManagers } from '../focused-network'
 import { displayName } from '../selectors'
 import { relationshipFamilies } from '../relationship-taxonomy'
 
@@ -11,7 +12,7 @@ export function ObservationSummary({ observations }: { observations: FinancialOb
   if(observations.length===0) return <p className="compact-muted">Amount not documented for this connection.</p>
   if(observations.length>1) return <p className="compact-muted">{observations.length} financial observations, recorded separately. See details for measures and dates.</p>
   const amount=observations[0]
-  return <div className="compact-amount"><strong>{amount.currency} {new Intl.NumberFormat('en').format(amount.value)}</strong><span>{amount.measure} · {amount.stage}</span></div>
+  return <div className="compact-amount"><strong>{amount.currency} {new Intl.NumberFormat('en').format(amount.value)}</strong><span>{amount.measure} · {amount.stage}</span><p>{stageExplanation(amount.stage)}</p></div>
 }
 function SourcesIndicator({ count, href }: {count:number;href:string}) {
   return <a className="compact-evidence" href={href}>{count} supporting source{count===1?'':'s'} <ArrowRight size={12}/></a>
@@ -23,6 +24,7 @@ export function CompactInstitution({ node,index,connections,path,onNode,onConnec
   const priority=(edge:Connection)=>(edge.family==='capital'?10:edge.family==='decision'?6:edge.family==='management'?4:2)+(edge.target===node.id?2:0)
   const immediate=connections.filter(edge=>edge.source===node.id||edge.target===node.id).sort((a,b)=>priority(b)-priority(a)||a.id.localeCompare(b.id))
   const paths=associatedPaths(index,node.id)
+  const canExpand=!isInstitutionNode(node,index.research)||index.defaultIds.includes(node.id)
   const claims=path?.links.filter(link=>link.source===node.id||link.target===node.id)??[]
   const roleLabels=[...new Set(claims.map(link=>(link.source===node.id?'':'Recipient / subject of ')+displayName(link.type)))]
   const selectedEdges=index.edges.filter(edge=>edge.claims.some(claim=>claim.path.id===path?.id)&&(edge.source===node.id||edge.target===node.id))
@@ -33,7 +35,7 @@ export function CompactInstitution({ node,index,connections,path,onNode,onConnec
     <h2>{node.name}</h2><p className="compact-type">{node.type}</p><p className="compact-function">{nodeFunction(node)}</p>
     {path && <section><h3>Role in this arrangement</h3><p>{roleLabels.length?roleLabels.join(' · '):'Not documented in this arrangement.'}</p>
       {selectedEdges.some(edge=>['capital','risk'].includes(connections.find(connection=>connection.members.some(member=>member.id===edge.id))?.family??'')) && <ObservationSummary observations={observationsFor(index,selectedEdges)}/>}</section>}
-    <div className="compact-actions"><button type="button" className="primary-button" onClick={onExpand}>Expand connections <ArrowRight size={14}/></button>
+    <div className="compact-actions">{canExpand&&<button type="button" className="primary-button" onClick={onExpand}>Expand connections <ArrowRight size={14}/></button>}
       {node.entity&&<button className="text-button" type="button" onClick={onCompare}>{compared?'Remove from comparison':'Compare'}</button>}</div>
     <section><h3>Immediate connections <small>{immediate.length}</small></h3>
       {immediate.length===0?<p className="compact-muted">No direct institutional connection matches this view. Explore an associated mechanism below.</p>:<ul className="compact-list">{immediate.slice(0,5).map(edge=>{
@@ -57,6 +59,8 @@ export function CompactConnection({ connection,index,onNode,onPathway }: {connec
     <p className="compact-function">{connection.types.map(displayName).join(' · ')}</p><p>{connection.members.length===1?oneSentence(description):'These records document the listed relationships between these participants. Each arrangement retains its own terms and evidence.'}</p>
     <p className="compact-muted">{connection.arrangementCount} documented arrangement{connection.arrangementCount===1?'':'s'} · {connection.members.length} relationship record{connection.members.length===1?'':'s'}</p>
     {['capital','risk'].includes(connection.family)&&<ObservationSummary observations={observationsFor(index,connection.members)}/>}
+    {connection.family==='management'&&<p className="compact-caution">This describes who runs or arranges the financing. It does not identify the original source of money or confirm a payment.</p>}
+    {connection.family==='decision'&&<p className="compact-caution">This describes who can make or oversee a decision. Approval is different from releasing money.</p>}
     {connection.family==='risk'&&<p className="compact-caution">Risk coverage is contingent protection. It is not a capital transfer.</p>}
     <section><h3>Financing arrangements</h3>{paths.length?<ul className="compact-list">{paths.map(path=><li key={path.id}><button type="button" onClick={()=>onPathway(path.id)}>{index.nodes.get(path.mechanismId)?.shortName??path.name}<span>Inspect arrangement <ArrowRight size={12}/></span></button></li>)}</ul>:<p className="compact-muted">The relationship is documented directly. No separate mechanism profile is linked in the research.</p>}</section>
     <SourcesIndicator count={connection.evidenceIds.length} href={profileHref('relationship',connection.id)}/>

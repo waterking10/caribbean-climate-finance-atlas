@@ -1,9 +1,10 @@
+import { stageExplanation } from '../beginner-guides'
 import { useMemo } from 'react'
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
 import type { CapitalPathwayIndex } from '../capital-research'
 import { accessRoutes, financialRoles, themes } from '../model'
 import type { Connection, FinancialObservation, FocusedIndex } from '../focused-network'
-import { associatedPaths, edgeEvidence, groupConnections, nodeFunction, observationsFor, pathPurpose, pathwayManagers, selectFocusedNetwork, focusedEmptyFilters } from '../focused-network'
+import { associatedPaths, edgeEvidence, groupConnections, hasFinancingParticipation, isInstitutionNode, nodeFunction, observationsFor, pathPurpose, pathwayManagers, selectFocusedNetwork, focusedEmptyFilters } from '../focused-network'
 import { displayName } from '../selectors'
 import { classificationNotes, relationshipFamilies } from '../relationship-taxonomy'
 import { profileHref } from './CompactPanels'
@@ -13,7 +14,7 @@ import { Sources } from './Sources'
 
 export type ProfileKind='institution'|'mechanism'|'relationship'
 export function FinancialObservations({observations,evidence}:{observations:FinancialObservation[];evidence:CapitalPathwayIndex['evidence']}) {
-  return <section className="full-section"><h2>Financial observations</h2>{observations.length?<><p className="muted">Each observation retains its original financial measure and scope. These values are not added together.</p><ul className="observation-list">{observations.map(amount=><li key={amount.id}><strong>{amount.currency} {new Intl.NumberFormat('en').format(amount.value)}</strong><p>{amount.measure} · {amount.stage} · {amount.date??'Reporting date unknown'}</p><p>{amount.scope}</p>{amount.limitation&&<p className="classification-note">{amount.limitation}</p>}<details><summary>Supporting evidence ({amount.evidenceIds.length})</summary><Sources ids={amount.evidenceIds} evidence={evidence}/></details></li>)}</ul></>:<p>No amount is established in the reviewed records. This is not evidence of zero financing.</p>}</section>
+  return <section className="full-section"><h2>Financial observations</h2>{observations.length?<><p className="muted">Each observation retains its original financial measure and scope. These values are not added together.</p><ul className="observation-list">{observations.map(amount=><li key={amount.id}><strong>{amount.currency} {new Intl.NumberFormat('en').format(amount.value)}</strong><p>{amount.measure} · {amount.stage} · {amount.date??'Reporting date unknown'}</p><p>{stageExplanation(amount.stage)}</p><p>{amount.scope}</p>{amount.limitation&&<p className="classification-note">{amount.limitation}</p>}<details><summary>Supporting evidence ({amount.evidenceIds.length})</summary><Sources ids={amount.evidenceIds} evidence={evidence}/></details></li>)}</ul></>:<p>No amount is established in the reviewed records. This is not evidence of zero financing.</p>}</section>
 }
 export function FullProfiles({kind,id,index,capital,onReturn,onExplore,onCompare,picked}:{
   kind:ProfileKind;id:string;index:FocusedIndex;capital:CapitalPathwayIndex;onReturn:()=>void;onExplore:(id:string,pathwayId?:string)=>void;onCompare:(id:string)=>void;picked:string[]
@@ -27,11 +28,12 @@ export function FullProfiles({kind,id,index,capital,onReturn,onExplore,onCompare
   const links=kind==='institution'?index.edges.filter(edge=>edge.source===id||edge.target===id):connection?.members??[]
   const paths=kind==='institution'?associatedPaths(index,id):kind==='mechanism'&&path?[path]:connection?.pathwayIds.map(pathId=>index.pathById.get(pathId)!).filter(Boolean)??[]
   const evidenceIds=[...new Set([...(node?.entity?.evidenceIds??[]),...(node?.entity?.scope.evidenceIds??[]),...links.flatMap(edgeEvidence),...(path?.links.flatMap(link=>link.evidenceIds)??[])])]
+  const canExplore=kind!=='institution'||Boolean(node&&(!isInstitutionNode(node,index.research)||hasFinancingParticipation(index,id)))
   return <main className="secondary-page full-profile" id="main">
     <button className="back-link" type="button" onClick={onReturn}><ArrowLeft size={15}/> Back to network</button>
     {missing?<section className="panel full-profile-body"><h1>Profile not found</h1><p>This URL does not match a published record. Return to Explore to search the registry.</p></section>:<>
       <header className="full-profile-heading"><p>{kind==='mechanism'?'Financing mechanism':kind==='relationship'?'Relationship details':node?.entity?.kind==='institution'?'Institution profile':node?.entity?'Fund / mechanism profile':'Research participant profile'}</p><h1>{heading}</h1>
-        <div className="full-profile-actions">{kind!=='relationship'&&<button className="primary-button" type="button" onClick={()=>onExplore(path?.mechanismId??id,path?.id)}>Show in network <ArrowRight size={14}/></button>}
+        <div className="full-profile-actions">{kind!=='relationship'&&canExplore&&<button className="primary-button" type="button" onClick={()=>onExplore(path?.mechanismId??id,path?.id)}>Show in network <ArrowRight size={14}/></button>}
           {node?.entity&&<button type="button" className="text-button" onClick={()=>onCompare(node.id)}>{picked.includes(node.id)?'Remove from comparison':'Add to comparison'}</button>}
           {node?.entity?.website&&<a href={node.entity.website} target="_blank" rel="noreferrer">Official website <ExternalLink size={13}/></a>}
         </div>

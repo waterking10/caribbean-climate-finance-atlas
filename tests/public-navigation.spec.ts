@@ -5,7 +5,7 @@ test('downloads a private local backup without changing the original research va
   const key = 'caribbean-capital-atlas.research.v1'
   const raw = '[{"id":"local-export-fixture","notes":"Preserve exactly","unknownField":12}]'
   await page.goto('/#about')
-  await expect(page.getByRole('heading', { name: 'Methodology', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'About this research', exact: true })).toBeVisible()
   await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), { key, raw })
   const pendingDownload = page.waitForEvent('download')
   await page.addScriptTag({ content: readFileSync('tools/export-browser-research.js', 'utf8') })
@@ -17,30 +17,21 @@ test('downloads a private local backup without changing the original research va
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw)
 })
 
-for (const width of [320, 390]) {
-  test(`keeps all public navigation links usable at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 })
-    await page.goto('/')
-    const navigation = page.getByRole('navigation', { name: 'Main navigation' })
-    await expect(navigation.getByRole('link')).toHaveText(['Explore', 'Compare', 'About & Methodology'])
-    const destinations = [
-      ['Compare', 'Compare entities'],
-      ['About & Methodology', 'Caribbean Climate & Transition Finance Atlas'],
-      ['Explore', 'Network explorer'],
-    ]
-    for (const [label, heading] of destinations) {
-      const link = navigation.getByRole('link', { name: label, exact: true })
-      await expect(link).toBeVisible()
-      const bounds = (await link.boundingBox())!
-      expect(bounds.x).toBeGreaterThanOrEqual(0)
-      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
-      await link.click()
-      await expect(link).toHaveAttribute('aria-current', 'page')
-      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
-      await expect(page.getByRole('link', { name: 'Suggest a correction or missing mechanism' })).toBeVisible()
-    }
-    await page.getByRole('button', { name: 'Switch to dark theme' }).click()
-    await page.reload()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+for (const hash of ['#network', '#compare', '#about', '#research', '#mechanism/missing', '#institution/%E0%A4%A']) {
+  test(`older or invalid bookmark ${hash} uses the same reader`, async ({ page }) => {
+    await page.goto('/' + hash)
+    await expect(page.getByRole('heading', { name: 'Climate finance, explained.' })).toBeVisible()
+    await expect(page.getByRole('combobox')).toHaveCount(1)
+    await expect(page.locator('#example-title')).toHaveText('Lower energy bills in Barbados')
+    await expect(page.getByRole('navigation')).toHaveCount(0)
+    if (hash === '#about') await expect(page.getByRole('heading', { name: 'About this research' })).toBeVisible()
   })
 }
+
+test('an institution bookmark opens a documented associated example', async ({ page }) => {
+  await page.goto('/#institution/cdb')
+  await expect(page.locator('#example-title')).toHaveText('Build clean power in Dominica')
+  await expect(page.getByRole('status')).toContainText('Older bookmarks')
+  await page.getByRole('link', { name: 'Caribbean Climate Finance Atlas home' }).click()
+  await expect(page.locator('#example-title')).toHaveText('Lower energy bills in Barbados')
+})
