@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
-import research from '../src/data/capital-pathways.json'
+import { readFileSync } from 'node:fs'
+import type { CapitalResearch } from '../src/capital-research-model'
+
+const research = JSON.parse(readFileSync(new URL('../src/data/capital-pathways.json', import.meta.url), 'utf8')) as CapitalResearch
 
 // Coverage now means all research records are reachable in the one reader.
 // Graph model coverage is still tested independently in focused-network.test.ts.
